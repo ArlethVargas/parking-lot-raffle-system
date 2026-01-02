@@ -28,5 +28,13 @@
       "error",
       { "ignore": ["\\.css$"] }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/setupTests.js", "**/*.test.{js,jsx}"],
+      "rules": {
+        "import/no-extraneous-dependencies": "off"
+      }
+    }
+  ]
 }
