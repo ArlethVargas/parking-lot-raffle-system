@@ -1,0 +1,16 @@
+{
+  "name": "parking-lot-raffle-system",
+  "version": "1.0.0",
+  "description": "Parking Lot Allocation System with raffle-based spot assignment",
+  "main": "index.js",
+  "scripts": {
+    "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "start": "concurrently \"cd backend && npm start\" \"cd frontend && npm start\""
+  },
+  "devDependencies": {
+    "concurrently": "^7.6.0"
+  },
+  "keywords": ["react", "nodejs", "raffle", "parking"],
+  "author": "Your Name",
+  "license": "MIT"
+}
