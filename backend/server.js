@@ -18,4 +18,7 @@ app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
 
+const raffleRoutes = require('./src/routes/raffleRoutes');
+app.use('/api/raffle', raffleRoutes);
+
 module.exports = app;
