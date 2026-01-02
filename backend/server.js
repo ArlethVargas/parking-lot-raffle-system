@@ -1,6 +1,8 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const raffleRoutes = require('./src/routes/raffleRoutes');
+
 require('dotenv').config();
 
 const app = express();
@@ -18,7 +20,6 @@ app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
 
-const raffleRoutes = require('./src/routes/raffleRoutes');
 app.use('/api/raffle', raffleRoutes);
 
 module.exports = app;

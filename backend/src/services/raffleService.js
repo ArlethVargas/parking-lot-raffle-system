@@ -35,7 +35,7 @@ const runRaffle = (residents, spots) => {
     return {
       success: true,
       assignments,
-      unassignedResidents: shuffledResidents.slice(spots.length).map(r => r.name),
+      unassignedResidents: shuffledResidents.slice(spots.length).map((r) => r.name),
       message: `Raffle completed. ${assignments.length} spots assigned.`,
     };
   } catch (error) {
