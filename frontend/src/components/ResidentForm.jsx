@@ -1,25 +1,25 @@
-import { useState } from 'react'
-import axios from 'axios'
+import { useState } from 'react';
+import axios from 'axios';
 
-const ResidentForm = () => {
-  const [name, setName] = useState('')
-  const [message, setMessage] = useState('')
+function ResidentForm() {
+  const [name, setName] = useState('');
+  const [message, setMessage] = useState('');
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
 
     try {
       const response = await axios.post(
         'http://localhost:3001/api/residents/register',
-        { name }
-      )
+        { name },
+      );
 
-      setMessage(`Registered: ${response.data.resident.name}`)
-      setName('')
+      setMessage(`Registered: ${response.data.resident.name}`);
+      setName('');
     } catch (error) {
-      setMessage('Error registering')
+      setMessage('Error registering');
     }
-  }
+  };
 
   return (
     <form onSubmit={handleSubmit}>
@@ -37,7 +37,7 @@ const ResidentForm = () => {
 
       {message && <p>{message}</p>}
     </form>
-  )
+  );
 }
 
-export default ResidentForm
+export default ResidentForm;

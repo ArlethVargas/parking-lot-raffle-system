@@ -1,15 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
-const AdminDashboard = () => {
+function AdminDashboard() {
   const [residents, setResidents] = useState([]);
   const [spots, setSpots] = useState([]);
   const [newSpot, setNewSpot] = useState('');
-
-  useEffect(() => {
-    fetchResidents();
-    fetchSpots();
-  }, []);
 
   const fetchResidents = async () => {
     const res = await axios.get('http://localhost:3001/api/residents');
@@ -34,27 +29,45 @@ const AdminDashboard = () => {
 
   const triggerRaffle = async () => {
     await axios.post('http://localhost:3001/api/raffle/run');
-    alert('Raffle triggered');
+    /* eslint-disable-next-line no-console */
+    console.log('Raffle triggered');
   };
+
+  useEffect(() => {
+    fetchResidents();
+    fetchSpots();
+  }, []);
 
   return (
     <div>
       <h2>Admin Dashboard</h2>
-      <button onClick={triggerRaffle}>Trigger Raffle</button>
+      <button type="button" onClick={triggerRaffle}>Trigger Raffle</button>
+
       <h3>Residents</h3>
       <ul>
-        {residents.map(r => (
-          <li key={r._id}>{r.name} <button onClick={() => deleteResident(r._id)}>Delete</button></li>
+        {residents.map((r) => (
+          <li key={r.id}>
+            {r.name}{' '}
+            <button type="button" onClick={() => deleteResident(r.id)}>Delete</button>
+          </li>
         ))}
       </ul>
+
       <h3>Spots</h3>
       <ul>
-        {spots.map(s => <li key={s._id}>{s.location}</li>)}
+        {spots.map((s) => (
+          <li key={s.id}>{s.location}</li>
+        ))}
       </ul>
-      <input value={newSpot} onChange={(e) => setNewSpot(e.target.value)} placeholder="New spot location" />
-      <button onClick={addSpot}>Add Spot</button>
+
+      <input
+        value={newSpot}
+        onChange={(e) => setNewSpot(e.target.value)}
+        placeholder="New spot location"
+      />
+      <button type="button" onClick={addSpot}>Add Spot</button>
     </div>
   );
-};
+}
 
 export default AdminDashboard;
