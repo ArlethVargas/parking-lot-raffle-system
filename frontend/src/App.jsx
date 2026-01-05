@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import axios from 'axios';
+import ResidentForm from './components/ResidentForm';
+import AdminDashboard from './components/AdminDashboard';
 
 function App() {
   const [raffleResult, setRaffleResult] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   const triggerRaffle = async () => {
     setLoading(true);
@@ -20,23 +23,33 @@ function App() {
     <div className="App">
       <header className="App-header">
         <h1>Parking Lot Allocation System</h1>
-        <button onClick={triggerRaffle} disabled={loading} type="button">
-          {loading ? 'Running Raffle...' : 'Trigger Raffle'}
+        <button onClick={() => setIsAdmin(!isAdmin)} type="button">
+          {isAdmin ? 'Switch to Resident View' : 'Switch to Admin View'}
         </button>
-        {raffleResult && (
-          <div>
-            <h2>Raffle Result</h2>
-            <p>{raffleResult.message}</p>
-            {raffleResult.assignments && (
-              <ul>
-                {raffleResult.assignments.map((assignment, index) => (
-                  <li key={`assignment-${index}`}>
-                    {assignment.residentName} → Spot {assignment.spotLocation}
-                  </li>
-                ))}
-              </ul>
+        {isAdmin ? (
+          <AdminDashboard />
+        ) : (
+          <>
+            <ResidentForm />
+            <button onClick={triggerRaffle} disabled={loading} type="button">
+              {loading ? 'Running Raffle...' : 'Trigger Raffle'}
+            </button>
+            {raffleResult && (
+              <div>
+                <h2>Raffle Result</h2>
+                <p>{raffleResult.message}</p>
+                {raffleResult.assignments && (
+                  <ul>
+                    {raffleResult.assignments.map((assignment, index) => (
+                      <li key={index}>
+                        {assignment.residentName} → Spot {assignment.spotLocation}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             )}
-          </div>
+          </>
         )}
       </header>
     </div>

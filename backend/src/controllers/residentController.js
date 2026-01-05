@@ -1,0 +1,73 @@
+const Resident = require('../models/Resident');
+
+const registerResident = async (req, res) => {
+  try {
+    const { name } = req.body;
+    if (!name) {
+      return res.status(400).json({ message: 'Name is required' });
+    }
+
+    const resident = new Resident({ name });
+    await resident.save();
+
+    return res.status(201).json({ message: 'Resident registered', resident });
+  } catch (error) {
+    return res.status(500).json({ message: 'DB error' });
+  }
+};
+
+const getResidentHistory = async (req, res) => {
+  try {
+    const resident = await Resident.findById(req.params.id);
+    if (!resident) {
+      return res.status(404).json({ message: 'Resident not found' });
+    }
+
+    return res.json({ resident, history: [] });
+  } catch (error) {
+    return res.status(500).json({ message: 'DB error' });
+  }
+};
+
+const updateResident = async (req, res) => {
+  try {
+    const resident = await Resident.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    if (!resident) {
+      return res.status(404).json({ message: 'Resident not found' });
+    }
+
+    return res.json({ message: 'Resident updated', resident });
+  } catch (error) {
+    return res.status(500).json({ message: 'DB error' });
+  }
+};
+
+const deleteResident = async (req, res) => {
+  try {
+    const resident = await Resident.findByIdAndDelete(req.params.id);
+    if (!resident) {
+      return res.status(404).json({ message: 'Resident not found' });
+    }
+
+    return res.json({ message: 'Resident deleted' });
+  } catch (error) {
+    return res.status(500).json({ message: 'DB error' });
+  }
+};
+
+const getResidents = async (req, res) => {
+  try {
+    const residents = await Resident.find();
+    res.json(residents);
+  } catch (error) {
+    res.status(500).json({ message: 'DB error' });
+  }
+};
+
+module.exports = {
+  registerResident,
+  getResidentHistory,
+  updateResident,
+  deleteResident,
+  getResidents,
+};
