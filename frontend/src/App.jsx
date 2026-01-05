@@ -1,17 +1,45 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import React, { useState } from 'react';
+import axios from 'axios';
 
 function App() {
+  const [raffleResult, setRaffleResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const triggerRaffle = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.post('http://localhost:3001/api/raffle/run');
+      setRaffleResult(response.data);
+    } catch (error) {
+      setRaffleResult({ success: false, message: 'Error triggering raffle' });
+    }
+    setLoading(false);
+  };
+
   return (
-    <Router>
-      <div className="App">
-        <header className="App-header">
-          <h1>Parking Lot Allocation System</h1>
-        </header>
-        <Routes>
-          <Route path="/" element={<div>Welcome!</div>} />
-        </Routes>
-      </div>
-    </Router>
+    <div className="App">
+      <header className="App-header">
+        <h1>Parking Lot Allocation System</h1>
+        <button onClick={triggerRaffle} disabled={loading} type="button">
+          {loading ? 'Running Raffle...' : 'Trigger Raffle'}
+        </button>
+        {raffleResult && (
+          <div>
+            <h2>Raffle Result</h2>
+            <p>{raffleResult.message}</p>
+            {raffleResult.assignments && (
+              <ul>
+                {raffleResult.assignments.map((assignment, index) => (
+                  <li key={`assignment-${index}`}>
+                    {assignment.residentName} → Spot {assignment.spotLocation}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </header>
+    </div>
   );
 }
 
