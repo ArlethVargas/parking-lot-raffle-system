@@ -1,30 +1,31 @@
+const { body, validationResult } = require('express-validator');
 const mongoose = require('mongoose');
 const Resident = require('../models/Resident');
 const Raffle = require('../models/Raffle');
 
-const registerResident = async (req, res) => {
-  try {
-    const { name } = req.body;
+const registerResident = [
+  body('name').isLength({ min: 1 }).withMessage('Name is required'),
+  async (req, res, next) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
 
-    if (!name) {
-      return res.status(400).json({ message: 'Name is required' });
+    try {
+      const { name } = req.body;
+      const resident = new Resident({ name });
+      await resident.save();
+      return res.status(201).json({ message: 'Resident registered', resident });
+    } catch (error) {
+      return next(error);
     }
-
-    const resident = new Resident({ name });
-    await resident.save();
-
-    return res.status(201).json({ message: 'Resident registered', resident });
-  } catch (error) {
-    return res.status(500).json({ message: 'DB error' });
-  }
-};
+  },
+];
 
 const getResidents = async (req, res) => {
   try {
     const residents = await Resident.find();
-    res.json(residents);
+    return res.json(residents);
   } catch (error) {
-    res.status(500).json({ message: 'DB error' });
+    return res.status(500).json({ message: 'DB error' });
   }
 };
 

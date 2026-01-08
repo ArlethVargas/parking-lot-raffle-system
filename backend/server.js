@@ -10,6 +10,7 @@ const residentRoutes = require('./src/routes/residentRoutes');
 const spotRoutes = require('./src/routes/spotRoutes');
 
 const { authenticate, authorize } = require('./src/middleware/auth');
+const errorHandler = require('./src/middleware/errorHandler');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -50,5 +51,7 @@ app.get('/', (req, res) => {
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
+
+app.use(errorHandler);
 
 module.exports = app;

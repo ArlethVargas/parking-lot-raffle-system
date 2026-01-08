@@ -1,26 +1,33 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import { toast } from 'react-toastify';
 
 function ResidentForm() {
   const [name, setName] = useState('');
-  const [message, setMessage] = useState('');
   const [residents, setResidents] = useState([]);
   const [selectedResidentId, setSelectedResidentId] = useState(null);
   const [history, setHistory] = useState([]);
-  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const fetchResidents = async () => {
-    const res = await axios.get('http://localhost:3001/api/residents');
-    setResidents(res.data);
+    try {
+      const res = await axios.get('http://localhost:3001/api/residents');
+      setResidents(res.data);
+    } catch (err) {
+      toast.error('Failed to load residents');
+    }
   };
 
   const fetchHistory = async (residentId) => {
-    const res = await axios.get(
-      `http://localhost:3001/api/residents/${residentId}/history`,
-    );
-
-    setSelectedResidentId(residentId);
-    setHistory(res.data.history);
+    try {
+      const res = await axios.get(
+        `http://localhost:3001/api/residents/${residentId}/history`,
+      );
+      setSelectedResidentId(residentId);
+      setHistory(res.data.history);
+    } catch (err) {
+      toast.error('Failed to load history');
+    }
   };
 
   useEffect(() => {
@@ -30,22 +37,25 @@ function ResidentForm() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name) {
-      setError('Please fill all fields');
+      toast.error('Please fill all fields');
       return;
     }
 
+    setLoading(true);
     try {
       const response = await axios.post(
         'http://localhost:3001/api/residents/register',
         { name },
       );
 
-      setMessage(`Registered: ${response.data.resident.name}`);
+      toast.success(`Registered: ${response.data.resident.name}`);
       setName('');
       fetchResidents();
-    } catch (errorMessage) {
-      setMessage('Error registering');
+    } catch (err) {
+      const msg = err.response.data.message || 'Registration failed';
+      toast.error(msg);
     }
+    setLoading(false);
   };
 
   return (
@@ -58,22 +68,16 @@ function ResidentForm() {
           onChange={(e) => setName(e.target.value)}
           required
         />
-
-        <button type="submit">Register for Raffle</button>
+        <button type="submit" disabled={loading}>
+          {loading ? 'Registering...' : 'Register for Raffle'}
+        </button>
       </form>
-      {error && <p>{error}</p>}
-
-      {message && <p>{message}</p>}
-
       <h3>Residents</h3>
       <ul>
         {residents.map((r) => (
           <li key={r._id}>
             {r.name}
-            <button
-              type="button"
-              onClick={() => fetchHistory(r._id)}
-            >
+            <button type="button" onClick={() => fetchHistory(r._id)}>
               View History
             </button>
           </li>

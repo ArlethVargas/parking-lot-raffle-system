@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import axios from 'axios';
 import ResidentForm from './components/ResidentForm';
 import AdminDashboard from './components/AdminDashboard';
@@ -26,10 +28,19 @@ function App() {
         },
       );
       setRaffleResult(response.data);
+      toast.success('Raffle triggered successfully!');
     } catch (error) {
-      setRaffleResult({ success: false, message: 'Error triggering raffle' });
+      const message = error.response.data.message || 'Error triggering raffle';
+      toast.error(message);
+      setRaffleResult({ success: false, message });
     }
     setLoading(false);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    setUser(null);
+    toast.info('Logged out successfully');
   };
 
   return (
@@ -37,13 +48,7 @@ function App() {
       <header className="App-header">
         <h1>Parking Lot Allocation System</h1>
 
-        <button
-          type="button"
-          onClick={() => {
-            localStorage.removeItem('token');
-            setUser(null);
-          }}
-        >
+        <button type="button" onClick={handleLogout}>
           Logout
         </button>
 
@@ -52,9 +57,11 @@ function App() {
         ) : (
           <>
             <ResidentForm />
+
             <button
               onClick={triggerRaffle}
               disabled={loading}
+              aria-busy={loading}
               type="button"
             >
               {loading ? 'Running Raffle...' : 'Trigger Raffle'}
@@ -69,6 +76,7 @@ function App() {
           </>
         )}
       </header>
+      <ToastContainer position="top-right" autoClose={5000} />
     </div>
   );
 }
