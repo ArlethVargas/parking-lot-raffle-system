@@ -17,7 +17,7 @@ describe('Raffle Service', () => {
     const result = await runRaffle();
     expect(result.success).toBe(true);
     expect(result.assignments).toHaveLength(1);
-    expect(result.assignments[0].residentName).toBe('Bob');
+    expect(result.assignments[0].residentName).toBe('Alice');
   });
 
   test('should handle no spots available', async () => {

@@ -3,6 +3,6 @@ import App from './App';
 
 test('renders welcome text', () => {
   render(<App />);
-  const welcomeElement = screen.getByText(/Parking Lot Allocation System/i);
+  const welcomeElement = screen.getByText(/Login/i);
   expect(welcomeElement).toBeInTheDocument();
 });

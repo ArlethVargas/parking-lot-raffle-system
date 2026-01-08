@@ -7,6 +7,7 @@ function ResidentForm() {
   const [residents, setResidents] = useState([]);
   const [selectedResidentId, setSelectedResidentId] = useState(null);
   const [history, setHistory] = useState([]);
+  const [error, setError] = useState('');
 
   const fetchResidents = async () => {
     const res = await axios.get('http://localhost:3001/api/residents');
@@ -28,6 +29,10 @@ function ResidentForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!name) {
+      setError('Please fill all fields');
+      return;
+    }
 
     try {
       const response = await axios.post(
@@ -38,7 +43,7 @@ function ResidentForm() {
       setMessage(`Registered: ${response.data.resident.name}`);
       setName('');
       fetchResidents();
-    } catch (error) {
+    } catch (errorMessage) {
       setMessage('Error registering');
     }
   };
@@ -56,6 +61,7 @@ function ResidentForm() {
 
         <button type="submit">Register for Raffle</button>
       </form>
+      {error && <p>{error}</p>}
 
       {message && <p>{message}</p>}
 

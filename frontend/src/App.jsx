@@ -18,7 +18,7 @@ function App() {
     try {
       const response = await axios.post(
         'http://localhost:3001/api/raffle/run',
-        {}, // body vacío
+        {},
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('token')}`,
