@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axios from 'axios';
 
 function AdminDashboard() {
@@ -8,17 +8,29 @@ function AdminDashboard() {
   const [raffleHistory, setRaffleHistory] = useState([]);
 
   const fetchResidents = async () => {
-    const res = await axios.get('http://localhost:3001/api/residents');
+    const res = await axios.get('http://localhost:3001/api/residents', {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem('token')}`,
+      },
+    });
     setResidents(res.data);
   };
 
   const fetchSpots = async () => {
-    const res = await axios.get('http://localhost:3001/api/spots');
+    const res = await axios.get('http://localhost:3001/api/spots', {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem('token')}`,
+      },
+    });
     setSpots(res.data);
   };
 
   const fetchRaffleHistory = async () => {
-    const res = await axios.get('http://localhost:3001/api/raffle/history');
+    const res = await axios.get('http://localhost:3001/api/raffle/history', {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem('token')}`,
+      },
+    });
     setRaffleHistory(res.data);
   };
 
@@ -34,9 +46,21 @@ function AdminDashboard() {
   };
 
   const triggerRaffle = async () => {
-    await axios.post('http://localhost:3001/api/raffle/run');
-    /* eslint-disable-next-line no-console */
-    console.log('Raffle triggered');
+    try {
+      const res = await axios.post(
+        'http://localhost:3001/api/raffle/run',
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('token')}`,
+          },
+        },
+      );
+      console.log('Raffle triggered:', res.data);
+      fetchRaffleHistory();
+    } catch (err) {
+      console.error('Error triggering raffle:', err.response.data || err.message);
+    }
   };
 
   useEffect(() => {
