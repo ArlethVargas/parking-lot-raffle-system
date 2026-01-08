@@ -5,6 +5,7 @@ function AdminDashboard() {
   const [residents, setResidents] = useState([]);
   const [spots, setSpots] = useState([]);
   const [newSpot, setNewSpot] = useState('');
+  const [raffleHistory, setRaffleHistory] = useState([]);
 
   const fetchResidents = async () => {
     const res = await axios.get('http://localhost:3001/api/residents');
@@ -14,6 +15,11 @@ function AdminDashboard() {
   const fetchSpots = async () => {
     const res = await axios.get('http://localhost:3001/api/spots');
     setSpots(res.data);
+  };
+
+  const fetchRaffleHistory = async () => {
+    const res = await axios.get('http://localhost:3001/api/raffle/history');
+    setRaffleHistory(res.data);
   };
 
   const deleteResident = async (id) => {
@@ -46,9 +52,9 @@ function AdminDashboard() {
       <h3>Residents</h3>
       <ul>
         {residents.map((r) => (
-          <li key={r.id}>
-            {r.name}{' '}
-            <button type="button" onClick={() => deleteResident(r.id)}>Delete</button>
+          <li key={r._id}>
+            {r.name}
+            <button onClick={() => deleteResident(r._id)} type="button">Delete</button>
           </li>
         ))}
       </ul>
@@ -56,7 +62,7 @@ function AdminDashboard() {
       <h3>Spots</h3>
       <ul>
         {spots.map((s) => (
-          <li key={s.id}>{s.location}</li>
+          <li key={s._id}>{s.location}</li>
         ))}
       </ul>
 
@@ -66,6 +72,15 @@ function AdminDashboard() {
         placeholder="New spot location"
       />
       <button type="button" onClick={addSpot}>Add Spot</button>
+
+      <button onClick={fetchRaffleHistory} type="button">View Raffle History</button>
+      <ul>
+        {raffleHistory.map((r) => (
+          <li key={r._id}>
+            {new Date(r.date).toLocaleDateString()} – {r.assignments.length} assignments
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

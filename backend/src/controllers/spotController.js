@@ -12,7 +12,7 @@ const getSpots = async (req, res) => {
 const addSpot = async (req, res) => {
   try {
     const { location } = req.body;
-    const spot = new ParkingSpot({ location });
+    const spot = new ParkingSpot({ location, isAvailable: true });
     await spot.save();
     res.status(201).json({ message: 'Spot added', spot });
   } catch (error) {

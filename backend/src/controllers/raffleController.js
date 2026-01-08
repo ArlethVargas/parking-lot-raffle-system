@@ -1,27 +1,27 @@
-// backend/src/controllers/raffleController.js
 const { runRaffle } = require('../services/raffleService');
+const Raffle = require('../models/Raffle');
 
-// Mock data (replace with DB later)
-const mockResidents = [
-  { id: 1, name: 'Alice' },
-  { id: 2, name: 'Bob' },
-  { id: 3, name: 'Charlie' },
-];
-const mockSpots = [
-  { id: 1, location: 'A1' },
-  { id: 2, location: 'A2' },
-];
+const triggerRaffle = async (req, res) => {
+  try {
+    const result = await runRaffle();
 
-/**
- * Handles POST /raffle/run - Triggers the raffle.
- */
-const triggerRaffle = (req, res) => {
-  const result = runRaffle(mockResidents, mockSpots);
-  if (result.success) {
-    res.status(200).json(result);
-  } else {
-    res.status(400).json(result);
+    if (result.success) {
+      const raffle = new Raffle({
+        assignments: result.assignments,
+      });
+      await raffle.save();
+    }
+
+    return res.json(result);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: 'Raffle failed' });
   }
 };
 
-module.exports = { triggerRaffle };
+const getRaffleHistory = async (req, res) => {
+  const history = await Raffle.find().sort({ date: -1 });
+  res.json(history);
+};
+
+module.exports = { triggerRaffle, getRaffleHistory };

@@ -28,8 +28,9 @@
       "error",
       { "ignore": ["\\.css$"] }
     ],
-	"react/no-array-index-key": "off",
-    "react/jsx-one-expression-per-line": "off"
+	  "react/no-array-index-key": "off",
+    "react/jsx-one-expression-per-line": "off",
+    "no-underscore-dangle": "off"
   },
   "overrides": [
     {

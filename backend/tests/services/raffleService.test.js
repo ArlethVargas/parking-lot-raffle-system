@@ -11,8 +11,8 @@ describe('Raffle Service', () => {
   });
 
   test('should assign spots fairly with DB data', async () => {
-    Resident.find.mockResolvedValue([{ id: '1', name: 'Alice' }, { id: '2', name: 'Bob' }]);
-    ParkingSpot.find.mockResolvedValue([{ id: '1', location: 'A1' }]);
+    Resident.find.mockResolvedValue([{ _id: '1', name: 'Alice' }, { _id: '2', name: 'Bob' }]);
+    ParkingSpot.find.mockResolvedValue([{ _id: '1', location: 'A1' }]);
 
     const result = await runRaffle();
     expect(result.success).toBe(true);
@@ -26,7 +26,7 @@ describe('Raffle Service', () => {
 
     const result = await runRaffle();
     expect(result.success).toBe(false);
-    expect(result.message).toContain('No spots');
+    expect(result.message).toContain('No available parking spots');
   });
 
   test('should handle no residents', async () => {
