@@ -1,114 +1,245 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import {
+  Container,
+  Typography,
+  Button,
+  Card,
+  CardContent,
+  List,
+  ListItem,
+  ListItemText,
+  IconButton,
+  TextField,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  Chip,
+  Box,
+  Grid,
+} from '@mui/material';
+import {
+  Delete,
+  Add,
+  PlayArrow,
+  Search,
+} from '@mui/icons-material';
+import { toast } from 'react-toastify';
 
 function AdminDashboard() {
   const [residents, setResidents] = useState([]);
+  const [filteredResidents, setFilteredResidents] = useState([]);
   const [spots, setSpots] = useState([]);
   const [raffleHistory, setRaffleHistory] = useState([]);
   const [nextRaffle, setNextRaffle] = useState('');
   const [newSpot, setNewSpot] = useState('');
+  const [search, setSearch] = useState('');
+  const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null, name: '' });
 
   const token = localStorage.getItem('token');
 
-  const fetchResidents = async () => {
-    const res = await axios.get('http://localhost:3001/api/residents', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    setResidents(res.data);
+  const fetchData = async () => {
+    try {
+      const [resResidents, resSpots, resHistory, resNext] = await Promise.all([
+        axios.get('http://localhost:3001/api/residents', { headers: { Authorization: `Bearer ${token}` } }),
+        axios.get('http://localhost:3001/api/spots', { headers: { Authorization: `Bearer ${token}` } }),
+        axios.get('http://localhost:3001/api/raffle/history', { headers: { Authorization: `Bearer ${token}` } }),
+      ]);
+
+      setResidents(resResidents.data);
+      setSpots(resSpots.data);
+      setRaffleHistory(resHistory.data);
+      setNextRaffle(new Date(resNext.data.nextDate).toLocaleDateString());
+    } catch (err) {
+      toast.error('Failed to load data');
+    }
+    return true;
   };
 
-  const fetchSpots = async () => {
-    const res = await axios.get('http://localhost:3001/api/spots', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    setSpots(res.data);
-  };
-
-  const fetchRaffleHistory = async () => {
-    const res = await axios.get('http://localhost:3001/api/raffle/history', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    setRaffleHistory(res.data);
-  };
-
-  const fetchNextRaffle = async () => {
-    const res = await axios.get('http://localhost:3001/api/raffle/next', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    setNextRaffle(new Date(res.data.nextDate).toLocaleDateString());
-  };
-
-  const deleteResident = async (id) => {
-    await axios.delete(`http://localhost:3001/api/residents/${id}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    fetchResidents();
-  };
-
-  const addSpot = async () => {
-    await axios.post('http://localhost:3001/api/spots', { location: newSpot }, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    setNewSpot('');
-    fetchSpots();
-  };
-
-  const triggerRaffle = async () => {
-    await axios.post('http://localhost:3001/api/raffle/run', {}, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    fetchRaffleHistory();
-  };
-
-  // Inicializa datos y actualiza cada 10 segundos
   useEffect(() => {
-    fetchResidents();
-    fetchSpots();
-    fetchRaffleHistory();
-    fetchNextRaffle();
-
-    const interval = setInterval(() => {
-      fetchRaffleHistory();
-      fetchNextRaffle();
-    }, 10000);
-
+    fetchData();
+    const interval = setInterval(fetchData, 10000);
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    setFilteredResidents(
+      residents.filter((r) => r.name.toLowerCase().includes(search.toLowerCase())),
+    );
+  }, [residents, search]);
+
+  const deleteResident = async () => {
+    try {
+      await axios.delete(`http://localhost:3001/api/residents/${deleteDialog.id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      toast.success('Resident deleted');
+      fetchData();
+    } catch {
+      toast.error('Delete failed');
+    }
+    setDeleteDialog({ open: false, id: null, name: '' });
+  };
+
+  const addSpot = async () => {
+    if (!newSpot) {
+      toast.error('Enter spot location');
+      return;
+    }
+
+    try {
+      await axios.post(
+        'http://localhost:3001/api/spots',
+        { location: newSpot },
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      toast.success('Spot added');
+      setNewSpot('');
+      fetchData();
+    } catch {
+      toast.error('Add spot failed');
+    }
+  };
+
+  const triggerRaffle = async () => {
+    try {
+      await axios.post('http://localhost:3001/api/raffle/run', {}, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      toast.success('Raffle triggered');
+      fetchData();
+    } catch {
+      toast.error('Raffle failed');
+    }
+  };
+
   return (
-    <div>
-      <h2>Admin Dashboard</h2>
-      <p>Next Scheduled Raffle: {nextRaffle}</p>
-      <button type="button" onClick={triggerRaffle}>Trigger Raffle Now</button>
+    <Container maxWidth="lg" sx={{ mt: 4 }}>
+      <Typography variant="h4" gutterBottom>Admin Dashboard</Typography>
 
-      <h3>Residents</h3>
-      <ul>
-        {residents.map((r) => (
-          <li key={r._id}>
-            {r.name}
-            <button onClick={() => deleteResident(r._id)} type="button">Delete</button>
-          </li>
-        ))}
-      </ul>
+      <Grid container spacing={3}>
+        <Grid item xs={12} md={6}>
+          <Card>
+            <CardContent>
+              <Typography variant="h6">Next Scheduled Raffle</Typography>
+              <Chip label={nextRaffle} color="primary" />
+              <Button
+                variant="contained"
+                startIcon={<PlayArrow />}
+                onClick={triggerRaffle}
+                sx={{ mt: 1 }}
+              >
+                Trigger Raffle Now
+              </Button>
+            </CardContent>
+          </Card>
+        </Grid>
 
-      <h3>Parking Spots</h3>
-      <ul>
-        {spots.map((s) => (
-          <li key={s._id}>{s.location}</li>
-        ))}
-      </ul>
-      <input value={newSpot} onChange={(e) => setNewSpot(e.target.value)} placeholder="New spot" />
-      <button type="button" onClick={addSpot}>Add Spot</button>
+        <Grid item xs={12} md={6}>
+          <Card>
+            <CardContent>
+              <Typography variant="h6">Add Parking Spot</Typography>
+              <TextField
+                label="Location"
+                value={newSpot}
+                onChange={(e) => setNewSpot(e.target.value)}
+                fullWidth
+                sx={{ mb: 1 }}
+                InputProps={{ startAdornment: <Add /> }}
+              />
+              <Button variant="contained" startIcon={<Add />} onClick={addSpot}>
+                Add Spot
+              </Button>
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
 
-      <h3>Raffle History</h3>
-      <ul>
-        {raffleHistory.map((r) => (
-          <li key={r._id}>
-            {new Date(r.date).toLocaleDateString()} – {r.assignments.length} assignments
-          </li>
-        ))}
-      </ul>
-    </div>
+      {/* Residents Table */}
+      <Box sx={{ mt: 4 }}>
+        <Typography variant="h5">Residents</Typography>
+        <TextField
+          label="Search Residents"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          fullWidth
+          sx={{ mb: 2 }}
+          InputProps={{ startAdornment: <Search /> }}
+        />
+        <TableContainer component={Paper}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Name</TableCell>
+                <TableCell>Actions</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {filteredResidents.map((r) => (
+                <TableRow key={r._id}>
+                  <TableCell>{r.name}</TableCell>
+                  <TableCell>
+                    <IconButton
+                      onClick={() => setDeleteDialog({ open: true, id: r._id, name: r.name })}
+                      aria-label={`Delete ${r.name}`}
+                    >
+                      <Delete />
+                    </IconButton>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </Box>
+
+      {/* Parking Spots */}
+      <Box sx={{ mt: 4 }}>
+        <Typography variant="h5">Parking Spots</Typography>
+        <List>
+          {spots.map((s) => (
+            <ListItem key={s._id}>
+              <ListItemText primary={s.location} />
+            </ListItem>
+          ))}
+        </List>
+      </Box>
+
+      {/* Raffle History */}
+      <Box sx={{ mt: 4 }}>
+        <Typography variant="h5">Raffle History</Typography>
+        <List>
+          {raffleHistory.map((r) => (
+            <ListItem key={r._id}>
+              <ListItemText
+                primary={`${new Date(r.date).toLocaleDateString()} – ${r.assignments.length} assignments`}
+              />
+            </ListItem>
+          ))}
+        </List>
+      </Box>
+
+      {/* Delete Dialog */}
+      <Dialog
+        open={deleteDialog.open}
+        onClose={() => setDeleteDialog({ open: false, id: null, name: '' })}
+      >
+        <DialogTitle>Confirm Delete</DialogTitle>
+        <DialogContent>Delete {deleteDialog.name}?</DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteDialog({ open: false, id: null, name: '' })}>Cancel</Button>
+          <Button onClick={deleteResident} color="error">Delete</Button>
+        </DialogActions>
+      </Dialog>
+    </Container>
   );
 }
 

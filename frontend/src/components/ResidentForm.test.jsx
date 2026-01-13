@@ -2,17 +2,25 @@ import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import axios from 'axios';
 import { axe, toHaveNoViolations } from 'jest-axe';
+import { ThemeProvider } from '@mui/material/styles';
+import theme from '../theme';
 import ResidentForm from './ResidentForm';
 
 expect.extend(toHaveNoViolations);
 jest.mock('axios');
 
-test('renders registration form', async () => {
+const renderWithTheme = (component) => render(
+  <ThemeProvider theme={theme}>
+    {component}
+  </ThemeProvider>,
+);
+
+test('renders registration form with MUI', async () => {
   axios.get.mockResolvedValueOnce({ data: [] });
-  render(<ResidentForm />);
+  renderWithTheme(<ResidentForm />);
 
   await waitFor(() => {
-    expect(screen.getByPlaceholderText(/name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/enter name/i)).toBeInTheDocument();
   });
 
   expect(screen.getByRole('button', { name: /register/i })).toBeInTheDocument();
@@ -20,10 +28,11 @@ test('renders registration form', async () => {
 
 describe('ResidentForm Accessibility', () => {
   it('should have no accessibility violations', async () => {
-    const { container } = render(<ResidentForm />);
+    axios.get.mockResolvedValueOnce({ data: [] });
+    const { container } = renderWithTheme(<ResidentForm />);
 
     await waitFor(() => {
-      expect(screen.getByText(/Residents/i)).toBeInTheDocument();
+      expect(screen.getByText(/residents/i)).toBeInTheDocument();
     });
 
     const results = await axe(container);

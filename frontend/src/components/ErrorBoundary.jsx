@@ -1,5 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { Container, Typography, Button } from '@mui/material';
+import { toast } from 'react-toastify';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -13,8 +15,10 @@ class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, errorInfo) {
     if (process.env.NODE_ENV === 'development') {
-      console.error('ErrorBoundary caught:', error, errorInfo);
+      // Solo log en dev
+      toast.error('Something went wrong!', error, errorInfo);
     }
+    toast.error('Something went wrong!');
   }
 
   render() {
@@ -22,15 +26,19 @@ class ErrorBoundary extends React.Component {
     const { children } = this.props;
 
     if (hasError) {
-      return <h1>Something went wrong. Please try again later.</h1>;
+      return (
+        <Container maxWidth="sm" sx={{ mt: 8, textAlign: 'center' }}>
+          <Typography variant="h4">Oops! Something went wrong.</Typography>
+          <Button variant="contained" onClick={() => window.location.reload()}>
+            Reload
+          </Button>
+        </Container>
+      );
     }
-
     return children;
   }
 }
 
-ErrorBoundary.propTypes = {
-  children: PropTypes.node.isRequired,
-};
+ErrorBoundary.propTypes = { children: PropTypes.node.isRequired };
 
 export default ErrorBoundary;

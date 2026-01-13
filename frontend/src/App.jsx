@@ -2,6 +2,16 @@ import { useState } from 'react';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import axios from 'axios';
+import {
+  Container,
+  Typography,
+  Button,
+  AppBar,
+  Toolbar,
+  Box,
+  CircularProgress,
+} from '@mui/material';
+import { Logout } from '@mui/icons-material';
 import ResidentForm from './components/ResidentForm';
 import AdminDashboard from './components/AdminDashboard';
 import Login from './components/Login';
@@ -30,7 +40,7 @@ function App() {
       setRaffleResult(response.data);
       toast.success('Raffle triggered successfully!');
     } catch (error) {
-      const message = error.response.data.message || 'Error triggering raffle';
+      const message = error.response?.data?.message || 'Error triggering raffle';
       toast.error(message);
       setRaffleResult({ success: false, message });
     }
@@ -44,40 +54,45 @@ function App() {
   };
 
   return (
-    <div className="App">
-      <header className="App-header">
-        <h1>Parking Lot Allocation System</h1>
-
-        <button type="button" onClick={handleLogout}>
-          Logout
-        </button>
-
+    <Box sx={{ flexGrow: 1 }}>
+      <AppBar position="static">
+        <Toolbar>
+          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+            Parking Lot Allocation System
+          </Typography>
+          <Button color="inherit" startIcon={<Logout />} onClick={handleLogout} aria-label="Logout">
+            Logout
+          </Button>
+        </Toolbar>
+      </AppBar>
+      <Container maxWidth="lg" sx={{ mt: 4 }}>
         {user.role === 'admin' ? (
           <AdminDashboard />
         ) : (
           <>
             <ResidentForm />
-
-            <button
-              onClick={triggerRaffle}
-              disabled={loading}
-              aria-busy={loading}
-              type="button"
-            >
-              {loading ? 'Running Raffle...' : 'Trigger Raffle'}
-            </button>
-
-            {raffleResult && (
-              <div>
-                <h2>Raffle Result</h2>
-                <p>{raffleResult.message}</p>
-              </div>
-            )}
+            <Box sx={{ mt: 3, textAlign: 'center' }}>
+              <Button
+                variant="contained"
+                onClick={triggerRaffle}
+                disabled={loading}
+                aria-busy={loading}
+                startIcon={loading ? <CircularProgress size={20} /> : null}
+              >
+                {loading ? 'Running Raffle...' : 'Trigger Raffle'}
+              </Button>
+              {raffleResult && (
+                <Box sx={{ mt: 2 }}>
+                  <Typography variant="h6">Raffle Result</Typography>
+                  <Typography>{raffleResult.message}</Typography>
+                </Box>
+              )}
+            </Box>
           </>
         )}
-      </header>
+      </Container>
       <ToastContainer position="top-right" autoClose={5000} />
-    </div>
+    </Box>
   );
 }
 

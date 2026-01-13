@@ -1,6 +1,21 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import {
+  Container,
+  Typography,
+  TextField,
+  Button,
+  List,
+  ListItem,
+  ListItemText,
+  ListItemSecondaryAction,
+  IconButton,
+  Box,
+  Card,
+  CardContent,
+} from '@mui/material';
+import { History } from '@mui/icons-material';
 
 function ResidentForm() {
   const [name, setName] = useState('');
@@ -20,9 +35,7 @@ function ResidentForm() {
 
   const fetchHistory = async (residentId) => {
     try {
-      const res = await axios.get(
-        `http://localhost:3001/api/residents/${residentId}/history`,
-      );
+      const res = await axios.get(`http://localhost:3001/api/residents/${residentId}/history`);
       setSelectedResidentId(residentId);
       setHistory(res.data.history);
     } catch (err) {
@@ -30,9 +43,7 @@ function ResidentForm() {
     }
   };
 
-  useEffect(() => {
-    fetchResidents();
-  }, []);
+  useEffect(() => { fetchResidents(); }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -47,62 +58,60 @@ function ResidentForm() {
         'http://localhost:3001/api/residents/register',
         { name },
       );
-
       toast.success(`Registered: ${response.data.resident.name}`);
       setName('');
       fetchResidents();
     } catch (err) {
-      const msg = err.response.data.message || 'Registration failed';
-      toast.error(msg);
+      toast.error(err.response?.data?.message || 'Registration failed');
     }
     setLoading(false);
   };
 
   return (
-    <>
-      <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          placeholder="Enter name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-        />
-        <button type="submit" disabled={loading}>
-          {loading ? 'Registering...' : 'Register for Raffle'}
-        </button>
-      </form>
-      <h3>Residents</h3>
-      <ul>
+    <Container maxWidth="md" sx={{ mt: 4 }}>
+      <Card>
+        <CardContent>
+          <Typography variant="h5" gutterBottom>Register for Raffle</Typography>
+          <Box component="form" onSubmit={handleSubmit} sx={{ mb: 3 }}>
+            <TextField label="Enter name" value={name} onChange={(e) => setName(e.target.value)} fullWidth required sx={{ mb: 2 }} />
+            <Button type="submit" variant="contained" disabled={loading}>{loading ? 'Registering...' : 'Register'}</Button>
+          </Box>
+        </CardContent>
+      </Card>
+
+      <Typography variant="h5" sx={{ mt: 4 }}>Residents</Typography>
+      <List>
         {residents.map((r) => (
-          <li key={r._id}>
-            {r.name}
-            <button type="button" onClick={() => fetchHistory(r._id)}>
-              View History
-            </button>
-          </li>
+          <ListItem key={r._id}>
+            <ListItemText primary={r.name} />
+            <ListItemSecondaryAction>
+              <IconButton onClick={() => fetchHistory(r._id)} aria-label={`View history for ${r.name}`}>
+                <History />
+              </IconButton>
+            </ListItemSecondaryAction>
+          </ListItem>
         ))}
-      </ul>
+      </List>
 
       {history.length > 0 && (
-        <>
-          <h3>History</h3>
-          <ul>
+        <Box sx={{ mt: 4 }}>
+          <Typography variant="h5">Assignment History</Typography>
+          <List>
             {history.map((raffle) => {
               const assignment = raffle.assignments.find(
                 (a) => a.residentId.toString() === selectedResidentId,
               );
 
               return (
-                <li key={raffle._id}>
-                  {raffle.date} → Spot {assignment ? assignment.spotLocation : 'N/A'}
-                </li>
+                <ListItem key={raffle._id}>
+                  <ListItemText primary={`${new Date(raffle.date).toLocaleDateString()} → Spot ${assignment?.spotLocation || 'N/A'}`} />
+                </ListItem>
               );
             })}
-          </ul>
-        </>
+          </List>
+        </Box>
       )}
-    </>
+    </Container>
   );
 }
 
