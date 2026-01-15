@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import axios from 'axios';
 import {
   Container,
   Typography,
@@ -15,6 +14,7 @@ import { Logout } from '@mui/icons-material';
 import ResidentForm from './components/ResidentForm';
 import AdminDashboard from './components/AdminDashboard';
 import Login from './components/Login';
+import { runRaffle } from './services/adminService';
 
 function App() {
   const [raffleResult, setRaffleResult] = useState(null);
@@ -28,15 +28,7 @@ function App() {
   const triggerRaffle = async () => {
     setLoading(true);
     try {
-      const response = await axios.post(
-        'http://localhost:3001/api/raffle/run',
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-          },
-        },
-      );
+      const response = await runRaffle();
       setRaffleResult(response.data);
       toast.success('Raffle triggered successfully!');
     } catch (error) {

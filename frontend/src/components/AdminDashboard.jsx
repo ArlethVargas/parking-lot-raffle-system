@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import {
   Container,
   Typography,
@@ -33,6 +32,14 @@ import {
   Search,
 } from '@mui/icons-material';
 import { toast } from 'react-toastify';
+import {
+  getResidents,
+  deleteResident as deleteResidentApi,
+  getSpots,
+  addSpot as addSpotApi,
+  getRaffleHistory,
+  runRaffle,
+} from '../services/adminService';
 
 function AdminDashboard() {
   const [residents, setResidents] = useState([]);
@@ -44,14 +51,12 @@ function AdminDashboard() {
   const [search, setSearch] = useState('');
   const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null, name: '' });
 
-  const token = localStorage.getItem('token');
-
   const fetchData = async () => {
     try {
       const [resResidents, resSpots, resHistory, resNext] = await Promise.all([
-        axios.get('http://localhost:3001/api/residents', { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get('http://localhost:3001/api/spots', { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get('http://localhost:3001/api/raffle/history', { headers: { Authorization: `Bearer ${token}` } }),
+        getResidents(),
+        getSpots(),
+        getRaffleHistory(),
       ]);
 
       setResidents(resResidents.data);
@@ -78,9 +83,7 @@ function AdminDashboard() {
 
   const deleteResident = async () => {
     try {
-      await axios.delete(`http://localhost:3001/api/residents/${deleteDialog.id}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      await deleteResidentApi(deleteDialog.id);
       toast.success('Resident deleted');
       fetchData();
     } catch {
@@ -96,11 +99,7 @@ function AdminDashboard() {
     }
 
     try {
-      await axios.post(
-        'http://localhost:3001/api/spots',
-        { location: newSpot },
-        { headers: { Authorization: `Bearer ${token}` } },
-      );
+      await addSpotApi({ location: newSpot });
       toast.success('Spot added');
       setNewSpot('');
       fetchData();
@@ -111,9 +110,7 @@ function AdminDashboard() {
 
   const triggerRaffle = async () => {
     try {
-      await axios.post('http://localhost:3001/api/raffle/run', {}, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      await runRaffle();
       toast.success('Raffle triggered');
       fetchData();
     } catch {

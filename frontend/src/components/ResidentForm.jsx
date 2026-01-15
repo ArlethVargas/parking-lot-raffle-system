@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
 import { toast } from 'react-toastify';
 import {
   Container,
@@ -16,6 +15,11 @@ import {
   CardContent,
 } from '@mui/material';
 import { History } from '@mui/icons-material';
+import {
+  getResidents,
+  getResidentHistory,
+  registerResident,
+} from '../services/adminService';
 
 function ResidentForm() {
   const [name, setName] = useState('');
@@ -26,7 +30,7 @@ function ResidentForm() {
 
   const fetchResidents = async () => {
     try {
-      const res = await axios.get('http://localhost:3001/api/residents');
+      const res = await getResidents();
       setResidents(res.data);
     } catch (err) {
       toast.error('Failed to load residents');
@@ -35,7 +39,7 @@ function ResidentForm() {
 
   const fetchHistory = async (residentId) => {
     try {
-      const res = await axios.get(`http://localhost:3001/api/residents/${residentId}/history`);
+      const res = await getResidentHistory(residentId);
       setSelectedResidentId(residentId);
       setHistory(res.data.history);
     } catch (err) {
@@ -54,10 +58,7 @@ function ResidentForm() {
 
     setLoading(true);
     try {
-      const response = await axios.post(
-        'http://localhost:3001/api/residents/register',
-        { name },
-      );
+      const response = await registerResident(name);
       toast.success(`Registered: ${response.data.resident.name}`);
       setName('');
       fetchResidents();

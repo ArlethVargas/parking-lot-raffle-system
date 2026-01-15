@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-import axios from 'axios';
 import {
   TextField,
   Button,
@@ -9,6 +8,7 @@ import {
   Box,
 } from '@mui/material';
 import { toast } from 'react-toastify';
+import { login } from '../services/adminService';
 
 function Login({ setUser }) {
   const [username, setUsername] = useState('');
@@ -19,7 +19,7 @@ function Login({ setUser }) {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await axios.post('http://localhost:3001/api/auth/login', { username, password });
+      const res = await login(username, password);
       localStorage.setItem('token', res.data.token);
       setUser({ role: res.data.role });
       toast.success('Logged in');

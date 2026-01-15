@@ -19,7 +19,7 @@ const runRaffle = async () => {
   const assignments = shuffledResidents
     .slice(0, spots.length)
     .map((resident, index) => ({
-      residentId: resident._id, // 🔥 FIX
+      residentId: resident._id,
       residentName: resident.name,
       spotId: spots[index]._id,
       spotLocation: spots[index].location,
