@@ -20,7 +20,7 @@ describe('Raffle API', () => {
   });
 
   afterAll(async () => {
-    await Raffle.deleteMany({}); // limpia solo raffles de test
+    await Raffle.deleteMany({});
     await mongoose.connection.close();
   });
 

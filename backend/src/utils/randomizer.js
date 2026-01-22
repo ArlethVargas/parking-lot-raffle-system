@@ -1,7 +1,3 @@
-// backend/src/utils/randomizer.js
-/**
- * Utility for random operations in the raffle system.
- */
 const shuffleArray = (inputArray) => {
   const array = [...inputArray];
   for (let i = array.length - 1; i > 0; i -= 1) {

@@ -1,71 +1,72 @@
 # Parking Lot Allocation System
 
-[![Backend Lint](https://github.com/ArlethVargas/parking-lot-raffle-system/actions/workflows/backend-lint.yml/badge.svg)](https://github.com/ArlethVargas/parking-lot-raffle-system/actions/workflows/backend-lint.yml)
-[![Frontend Lint](https://github.com/ArlethVargas/parking-lot-raffle-system/actions/workflows/frontend-lint.yml/badge.svg)](https://github.com/ArlethVargas/parking-lot-raffle-system/actions/workflows/frontend-lint.yml)
-[![Backend Tests](https://github.com/ArlethVargas/parking-lot-raffle-system/actions/workflows/backend-tests.yml/badge.svg)](https://github.com/ArlethVargas/parking-lot-raffle-system/actions/workflows/backend-tests.yml)
-[![Frontend Tests](https://github.com/ArlethVargas/parking-lot-raffle-system/actions/workflows/frontend-tests.yml/badge.svg)](https://github.com/ArlethVargas/parking-lot-raffle-system/actions/workflows/frontend-tests.yml)
+A full-stack web application for managing parking spot allocations in a residential building using a raffle system. Built with Node.js (Express) backend, React frontend (TypeScript + TSX), and MongoDB for persistence.
 
-# Description
+## ✨ Highlights
+- Role-based access (Admin / Resident) with secure JWT authentication
+- Automated raffle system with fairness guarantees (runs every 3 months)
+- Accessibility-first UI (ARIA labels, keyboard navigation, screen reader support)
+- Error boundaries & graceful failure handling with toast notifications
+- CI/CD with Render (backend) + Vercel (frontend) + MongoDB Atlas for seamless deployment
+- Real-time updates and responsive design for modern UX
 
-A full-stack application for managing parking spot allocations in a residential building using a raffle system.
+## 🧠 Architecture Decisions
+- React + Tailwind CSS + Emotion + Lucide icons for scalable, accessible UI
+- Global SCSS for shared styling
+- Service layer abstraction for API communication and reusability
+- Centralized error handling via toast notifications + ErrorBoundary
+- Stateless raffle logic on backend with DB persistence
+- JWT for secure, scalable authentication
 
-## Features
-- **Raffle System**: Fair random assignment of parking spots among registered residents, run every 3 months.
-- **Resident Features**: Register for raffles, view assignment history.
-- **Admin Features**: Manage residents (CRUD), manually trigger raffles, manage parking spots.
-- **Real Database Integration**: MongoDB for persistent data storage.
-- **Unit Testing**: Comprehensive tests for core logic and components.
-- **Linting**: ESLint for code quality.
+## ♿ Accessibility
+- Semantic HTML and ARIA labels on interactive elements (buttons, forms)
+- Keyboard navigable dialogs and focus management
+- High contrast colors and scalable typography
+
+## 🔁 CI/CD
+- Automatic deployment on push to main via Render (backend) and Vercel (frontend)
+- Integrated with MongoDB Atlas for cloud database
+- Linting and testing on every PR for quality assurance
 
 ## Tech Stack
-- **Backend**: Node.js, Express, MongoDB (Mongoose), Jest (testing).
-- **Frontend**: React, Axios, Jest (testing).
-- **Other**: ESLint, Concurrently.
+- **Backend**: Node.js, Express, MongoDB (Mongoose), JWT, Jest
+- **Frontend**: React (TSX/TypeScript), Tailwind CSS, Emotion, Lucide Icons, Axios, React Toastify, Jest
+- **Other**: ESLint, Concurrently, GitHub Actions
 
-## Setup
-1. Clone the repo.
-2. Run `npm install` in root, backend/, and frontend/.
+## Setup and Installation
+1. **Clone the Repository**
+2. **Install Dependencies**:
+   - Run `npm install` in root, backend/, and frontend/.
 3. **Set Up Database**:
-- Install MongoDB locally or use MongoDB Atlas (cloud).
-- Create a `.env` file in `backend/` with:
-  ```
-  MONGO_URI=mongodb://localhost:27017/parking-lot  # Or your Atlas URI
-  PORT=3001
-  ```
-3. Start backend: `cd backend && npm start`
-4. Start frontend: `cd frontend && npm start`
-- Access frontend at `http://localhost:3000`.
-- API at `http://localhost:3001`.
+   - Install MongoDB locally or use MongoDB Atlas (cloud).
+   - Create a `.env` file in `backend/` with:
+     ```
+     MONGO_URI=mongodb://localhost:27017/parking-lot  # Or your Atlas URI
+     PORT=3001
+     ```
+4. **Run Locally**:
+   - Start backend: `cd backend && npm start`
+   - Start frontend: `cd frontend && npm start`
+   - Access frontend at `http://localhost:3000`.
+   - API at `http://localhost:3001`.
 
-## API Endpoints
-### Raffle
-- `POST /api/raffle/run`: Trigger raffle (returns assignments).
+## Usage
+- **Resident**: Register and view assignment history.
+- **Admin**: Manage residents/spots, trigger raffles, view history.
+- **API**: RESTful endpoints (see backend README).
 
-### Residents
-- `POST /api/residents/register`: Register a resident.
-- `GET /api/residents`: Get all residents (admin).
-- `GET /api/residents/:id/history`: Get resident history.
-- `PUT /api/residents/:id`: Update resident (admin).
-- `DELETE /api/residents/:id`: Delete resident (admin).
-
-### Spots
-- `GET /api/spots`: Get all spots (admin).
-- `POST /api/spots`: Add a spot (admin).
-
-## Design Decisions
-- **Modular Architecture**: Separated services, controllers, and routes for maintainability.
-- **DB Integration**: Used Mongoose for schema-based data handling.
-- **Testing**: Unit tests with Jest, mocking for DB and API calls.
-- **Security**: Basic CORS and helmet; expand with auth for production.
-- **UI/UX**: Simple React components with conditional rendering for roles.
+### Styling
+The frontend UI is built with **Tailwind CSS**, **Emotion (`@emotion/styled`)**, **Lucide icons**, and **global SCSS** for shared styles and overrides. This combination allows scalable, reusable, and accessible styling without relying on Material-UI.
 
 ## Testing
-- **Backend**: `cd backend && npm test`.
-- **Frontend**: `cd frontend && npm test`.
-- **Linting**: `npm run lint` (root).
+- Backend: `cd backend && npm test`
+- Frontend: `cd frontend && npm test`
+- Lint: `npm run lint`
 
-## Nice-to-Have (Future Enhancements)
-- CI/CD with GitHub Actions.
-- Authentication for roles.
-- Email notifications for raffle results.
+## Deployment
+- Backend: Deploy to Render with `npm start`.
+- Frontend: Deploy to Vercel with `npm run build`.
+- Database: MongoDB Atlas.
 
+## License
+MIT

@@ -4,7 +4,7 @@
     "es2021": true,
     "jest": true
   },
-  "parser": "@babel/eslint-parser",
+  "parser": "@typescript-eslint/parser",
   "parserOptions": {
     "requireConfigFile": false,
     "babelOptions": {
@@ -14,27 +14,29 @@
     "sourceType": "module",
     "ecmaFeatures": {
       "jsx": true
-    }
+    },
+    "project": "./tsconfig.json"
   },
   "extends": [
     "airbnb",
     "plugin:react/recommended",
-    "plugin:jsx-a11y/recommended"
+    "plugin:jsx-a11y/recommended",
+    "plugin:@typescript-eslint/recommended"
   ],
-  "plugins": ["react", "jsx-a11y", "react-hooks"],
+  "plugins": ["react", "react-hooks", "jsx-a11y", "@typescript-eslint"],
   "settings": {
     "react": {
       "version": "detect"
     },
     "import/resolver": {
       "node": {
-        "extensions": [".js", ".jsx", ".json", ".css"]
+        "extensions": [".js", ".jsx", ".ts", ".tsx", ".json", ".css"]
       }
     }
   },
   "rules": {
     "react/react-in-jsx-scope": "off",
-    "react/jsx-filename-extension": [1, { "extensions": [".js", ".jsx"] }],
+    "react/jsx-filename-extension": [1, { "extensions": [".js", ".jsx", ".ts", ".tsx"] }],
     "no-console": "warn",
     "import/no-unresolved": [
       "error",
@@ -42,13 +44,25 @@
     ],
     "react/no-array-index-key": "off",
     "react/jsx-one-expression-per-line": "off",
-    "no-underscore-dangle": "off"
+    "no-underscore-dangle": "off",
+    "import/extensions": [
+      "error",
+      "ignorePackages",
+      {
+        "ts": "never",
+        "tsx": "never",
+        "js": "never",
+        "jsx": "never"
+      }
+    ],
+    "react/jsx-props-no-spreading": "off",
+    "@typescript-eslint/no-explicit-any": "off"
   },
   "overrides": [
     {
       "files": [
-        "src/setupTests.js",
-        "**/*.test.{js,jsx}"
+        "src/setupTests.ts",
+        "**/*.test.{ts,tsx}"
       ],
       "rules": {
         "import/no-extraneous-dependencies": "off"
