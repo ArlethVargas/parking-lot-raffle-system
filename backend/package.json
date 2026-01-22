@@ -18,7 +18,9 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.1.2",
     "node-cron": "^4.2.1",
-    "react-toastify": "^11.0.5"
+    "react-toastify": "^11.0.5",
+    "swagger-ui-express": "^5.0.1",
+    "yamljs": "^0.3.0"
   },
   "devDependencies": {
     "eslint": "^8.57.1",

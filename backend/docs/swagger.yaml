@@ -1,0 +1,264 @@
+openapi: 3.0.3
+info:
+  title: Parking Lot Allocation System API
+  version: 1.0.0
+  description: RESTful API for managing parking spot allocations, residents, and raffles.
+
+servers:
+  - url: https://parking-lot-raffle-system.onrender.com/api
+    description: Production server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    User:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required:
+        - username
+        - password
+
+    Resident:
+      type: object
+      properties:
+        name:
+          type: string
+        apartmentNumber:
+          type: string
+        email:
+          type: string
+        registeredForRaffle:
+          type: boolean
+      required:
+        - name
+        - apartmentNumber
+        - email
+
+    Spot:
+      type: object
+      properties:
+        number:
+          type: string
+        floor:
+          type: integer
+        assignedTo:
+          type: string
+      required:
+        - number
+        - floor
+
+paths:
+  /auth/register:
+    post:
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+      responses:
+        '201':
+          description: User created
+        '400':
+          description: Bad request
+
+  /auth/login:
+    post:
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+      responses:
+        '200':
+          description: Logged in successfully, returns JWT
+        '401':
+          description: Unauthorized
+
+  /raffle/run:
+    post:
+      summary: Trigger a raffle (admin only)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Raffle triggered
+        '403':
+          description: Forbidden
+
+  /raffle/history:
+    get:
+      summary: Get raffle history (admin only)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Returns raffle history
+        '403':
+          description: Forbidden
+
+  /raffle/next:
+    get:
+      summary: Get next raffle date (admin only)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Returns next raffle date
+        '403':
+          description: Forbidden
+
+  /residents/register:
+    post:
+      summary: Register a new resident (admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resident'
+      responses:
+        '201':
+          description: Resident created
+        '403':
+          description: Forbidden
+
+  /residents/:
+    get:
+      summary: List all residents (admin only)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Returns all residents
+
+  /residents/{id}/history:
+    get:
+      summary: Get resident's history (resident only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Returns history
+        '403':
+          description: Forbidden
+
+  /residents/me:
+    get:
+      summary: Get own info (resident/admin)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Returns user info
+        '403':
+          description: Forbidden
+
+  /residents/toggle-registration:
+    post:
+      summary: Toggle raffle registration (resident/admin)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Registration toggled
+        '403':
+          description: Forbidden
+
+  /residents/raffle/register:
+    post:
+      summary: Register for raffle (resident/admin)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Registered
+        '403':
+          description: Forbidden
+
+  /residents/raffle/unregister:
+    post:
+      summary: Unregister from raffle (resident/admin)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Unregistered
+        '403':
+          description: Forbidden
+
+  /spots:
+    get:
+      summary: Get all spots (admin only)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Returns all spots
+    post:
+      summary: Add a new spot (admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Spot'
+      responses:
+        '201':
+          description: Spot added
+
+  /spots/{id}:
+    put:
+      summary: Update a spot (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Spot'
+      responses:
+        '200':
+          description: Spot updated
+    delete:
+      summary: Delete a spot (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Spot deleted
