@@ -6,11 +6,10 @@
     "start": "node server.js",
     "dev": "nodemon server.js",
     "lint": "npx eslint@8 .",
-    "test": "jest"
+    "test": "jest --detectOpenHandles --forceExit"
   },
   "jest": {
     "testEnvironment": "node",
-    "setupFilesAfterEnv": ["<rootDir>/tests/setupTests.js"],
     "testTimeout": 20000
   },
   "dependencies": {
