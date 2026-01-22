@@ -12,6 +12,7 @@ const authRoutes = require('./src/routes/authRoutes');
 const raffleRoutes = require('./src/routes/raffleRoutes');
 const residentRoutes = require('./src/routes/residentRoutes');
 const spotRoutes = require('./src/routes/spotRoutes');
+
 const swaggerDocument = YAML.load(path.join(__dirname, 'docs', 'swagger.yaml'));
 
 const { authenticate, authorize } = require('./src/middleware/auth');
