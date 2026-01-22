@@ -7,6 +7,8 @@ const raffleSchema = new mongoose.Schema({
     residentName: String,
     spotId: { type: mongoose.Schema.Types.ObjectId, ref: 'ParkingSpot' },
     spotLocation: String,
+    residentRegisteredAtRaffle: Boolean,
+    spotNumber: String,
   }],
 });
 

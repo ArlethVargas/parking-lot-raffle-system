@@ -1,38 +1,31 @@
 const cron = require('node-cron');
 const { runRaffle } = require('../services/raffleService');
 const Raffle = require('../models/Raffle');
-const Resident = require('../models/Resident');
-const ParkingSpot = require('../models/ParkingSpot');
 
 const scheduledRaffle = cron.schedule('0 0 1 */3 *', async () => {
-  console.log('Running scheduled raffle...');
-  const residents = await Resident.find();
-  const spots = await ParkingSpot.find({ isAvailable: true });
-  const result = runRaffle(residents, spots);
-
-  if (result.success) {
-    const raffle = new Raffle({ assignments: result.assignments });
-    await raffle.save();
-    console.log('Scheduled raffle completed');
+  try {
+    await runRaffle();
+  } catch (err) {
+    console.error('Scheduled raffle failed:', err);
   }
 }, { scheduled: true });
 
 const triggerRaffle = async (req, res) => {
   try {
-    const residents = await Resident.find();
-    const spots = await ParkingSpot.find({ isAvailable: true });
-    const result = runRaffle(residents, spots);
+    const { force } = req.body || {};
+    const result = await runRaffle({ force });
 
     if (!result.success) {
       return res.status(400).json(result);
     }
 
-    const raffle = new Raffle({ assignments: result.assignments });
-    await raffle.save();
     return res.json(result);
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ success: false, message: 'Raffle failed' });
+    return res.status(500).json({
+      success: false,
+      message: 'Raffle failed',
+    });
   }
 };
 

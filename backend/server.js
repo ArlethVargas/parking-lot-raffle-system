@@ -40,7 +40,6 @@ app.use(
 app.use(
   '/api/residents',
   authenticate,
-  authorize('admin'),
   residentRoutes,
 );
 
@@ -48,10 +47,10 @@ app.get('/', (req, res) => {
   res.json({ message: 'Parking Lot API is running!' });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
-
 app.use(errorHandler);
+
+if (require.main === module) {
+  app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+}
 
 module.exports = app;
