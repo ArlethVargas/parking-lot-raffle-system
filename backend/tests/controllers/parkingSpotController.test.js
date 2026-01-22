@@ -1,26 +1,31 @@
 const request = require('supertest');
-const mongoose = require('mongoose');
 const jwt = require('jsonwebtoken');
 const app = require('../../server');
 const ParkingSpot = require('../../src/models/ParkingSpot');
 const User = require('../../src/models/User');
+
+const db = require('../setupTests');
 
 let token;
 let spotId;
 
 describe('Parking Spot API', () => {
   beforeAll(async () => {
-    await mongoose.connect(process.env.MONGO_URI);
-    const admin = await User.findOne({ username: 'testadmin' })
-      || await User.create({ username: 'testadmin', password: '123456', role: 'admin' });
-    token = jwt.sign({ id: admin._id, role: admin.role }, process.env.JWT_SECRET || 'secret');
+    await db.connect();
+  });
+  beforeEach(async () => {
+    const admin = await User.create({ username: 'testadmin', password: '123456', role: 'admin' });
+    token = jwt.sign({ id: admin._id, role: admin.role }, 'secret');
+    const spot = await ParkingSpot.create({ spotNumber: 'TEST_A1', location: 'Level 1' });
+    spotId = spot._id;
+  });
+  afterEach(async () => {
+    await db.clearDatabase();
   });
 
   afterAll(async () => {
-    await ParkingSpot.deleteMany({ spotNumber: /^TEST_/ });
-    await mongoose.connection.close();
+    await db.closeDatabase();
   });
-
   test('add a new spot', async () => {
     const res = await request(app)
       .post('/api/spots')

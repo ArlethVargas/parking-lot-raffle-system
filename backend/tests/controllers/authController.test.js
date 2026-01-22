@@ -1,23 +1,28 @@
 const request = require('supertest');
-const mongoose = require('mongoose');
 const jwt = require('jsonwebtoken');
 const app = require('../../server');
 const User = require('../../src/models/User');
+const db = require('../setupTests');
 
 let token;
 const testUserIds = [];
 
 describe('Auth API', () => {
   beforeAll(async () => {
-    await mongoose.connect(process.env.MONGO_URI);
-    const admin = await User.findOne({ username: 'testadmin' })
-      || await User.create({ username: 'testadmin', password: '123456', role: 'admin' });
-    token = jwt.sign({ id: admin._id, role: admin.role }, process.env.JWT_SECRET || 'secret');
+    await db.connect();
+  });
+
+  beforeEach(async () => {
+    const admin = await User.create({ username: 'testadmin', password: '123456', role: 'admin' });
+    token = jwt.sign({ id: admin._id, role: admin.role }, 'secret');
+  });
+
+  afterEach(async () => {
+    await db.clearDatabase();
   });
 
   afterAll(async () => {
-    await User.deleteMany({ username: /^test_/ });
-    await mongoose.connection.close();
+    await db.closeDatabase();
   });
 
   test('register a new user', async () => {

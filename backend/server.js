@@ -21,7 +21,10 @@ const errorHandler = require('./src/middleware/errorHandler');
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-connectDB();
+if (process.env.NODE_ENV !== 'test') {
+  connectDB(process.env.MONGO_URI);
+}
+
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 app.use(helmet());

@@ -1,26 +1,25 @@
 const request = require('supertest');
-const mongoose = require('mongoose');
 const jwt = require('jsonwebtoken');
 const app = require('../../server');
 const Resident = require('../../src/models/Resident');
 const User = require('../../src/models/User');
+const db = require('../setupTests');
 
 describe('Resident API', () => {
-  let adminUser;
   let adminToken;
-  let residentUser;
   let residentToken;
   let residentId;
 
   beforeAll(async () => {
-    await mongoose.connect(process.env.MONGO_URI);
+    await db.connect();
+  });
 
-    adminUser = await User.findOne({ username: 'testadmin' })
-      || await User.create({ username: 'testadmin', password: '123456', role: 'admin' });
-    adminToken = jwt.sign({ id: adminUser._id, role: adminUser.role }, process.env.JWT_SECRET || 'secret');
+  beforeEach(async () => {
+    const adminUser = await User.create({ username: 'testadmin', password: '123456', role: 'admin' });
+    adminToken = jwt.sign({ id: adminUser._id, role: adminUser.role }, 'secret');
 
-    residentUser = await User.create({ username: 'test_resident', password: '123456', role: 'resident' });
-    residentToken = jwt.sign({ id: residentUser._id, role: residentUser.role }, process.env.JWT_SECRET || 'secret');
+    const residentUser = await User.create({ username: 'test_resident', password: '123456', role: 'resident' });
+    residentToken = jwt.sign({ id: residentUser._id, role: residentUser.role }, 'secret');
 
     const resident = await Resident.create({
       name: 'Test_Arleth',
@@ -30,10 +29,12 @@ describe('Resident API', () => {
     residentId = resident._id;
   });
 
+  afterEach(async () => {
+    await db.clearDatabase();
+  });
+
   afterAll(async () => {
-    await Resident.deleteMany({ name: /^Test_/ });
-    await User.deleteMany({ username: /^test_/ });
-    await mongoose.connection.close();
+    await db.closeDatabase();
   });
 
   test('get all residents (admin)', async () => {
