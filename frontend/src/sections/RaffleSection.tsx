@@ -178,6 +178,7 @@ export default function RaffleSection({ onRunRaffle }: RaffleSectionProps) {
               variant="primary"
               onClick={handleRunRaffle}
               disabled={isRunning}
+              aria-label="Confirm raffle"
             >
               {isRunning ? 'Running...' : 'Confirm'}
             </Button>

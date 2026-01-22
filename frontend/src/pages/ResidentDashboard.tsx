@@ -165,6 +165,7 @@ export default function ResidentDashboard({ onLogout }: ResidentDashboardProps) 
               </div>
 
               <Button
+                data-testid={resident?.registeredForRaffle ? 'raffle-button' : 'raffle-toggle-button'}
                 fullWidth
                 size="md"
                 variant={resident?.registeredForRaffle ? 'secondary' : 'primary'}
@@ -196,7 +197,7 @@ export default function ResidentDashboard({ onLogout }: ResidentDashboardProps) 
                   <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center border-2 border-white/30 flex-shrink-0">
                     <span className="text-white font-black text-2xl">{latestAssignment.spotNumber}</span>
                   </div>
-                  <div>
+                  <div data-testid="current-assignment">
                     <p className="text-sm font-black uppercase tracking-wider opacity-90 mb-2">Your Spot</p>
                     <p className="font-black text-3xl mb-2">{latestAssignment.spotLocation}</p>
                     <p className="text-sm font-bold text-purple-100">

@@ -163,6 +163,7 @@ export default function ParkingSection() {
                   <td className="px-8 py-6 whitespace-nowrap text-right">
                     <div className="flex items-center justify-end gap-2">
                       <button
+                        data-testid="edit-toggle-button"
                         type="button"
                         onClick={() => handleEdit(spot)}
                         className="p-3 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 text-white hover:shadow-xl hover:shadow-blue-500/50 transition-all duration-300 transform hover:scale-110"
@@ -170,6 +171,7 @@ export default function ParkingSection() {
                         <Edit className="w-5 h-5" strokeWidth={2.5} />
                       </button>
                       <button
+                        data-testid="delete-toggle-button"
                         type="button"
                         onClick={() => setSpotToDelete(spot)}
                         className="p-3 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 text-white hover:shadow-xl transition-all"

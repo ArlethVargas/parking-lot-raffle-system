@@ -120,6 +120,7 @@ export default function ResidentsSection({
                   <td className="px-8 py-6 whitespace-nowrap text-right">
                     <div className="flex items-center justify-end gap-2">
                       <button
+                        aria-label={`Edit ${r.name}`}
                         type="button"
                         onClick={() => handleEdit(r)}
                         className="p-3 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 text-white hover:shadow-xl hover:shadow-blue-500/50 transition-all duration-300 transform hover:scale-110"
@@ -127,6 +128,8 @@ export default function ResidentsSection({
                         <Edit className="w-5 h-5" strokeWidth={2.5} />
                       </button>
                       <button
+                        aria-label={`Delete ${r.name}`}
+                        data-testid="delete-resident-button"
                         type="button"
                         onClick={() => setResidentToDelete(r)}
                         className="p-3 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 text-white hover:shadow-xl"
